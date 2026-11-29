@@ -6,6 +6,7 @@ if __name__ == '__main__':
         import sqlite3
         import hashlib
         from datetime import datetime, timezone
+        import gc
     except Exception as error:
         print(f'ERROR - [Drive-Files-Hash:S1] - {str(error)}')
 
@@ -86,3 +87,10 @@ if __name__ == '__main__':
         files_hash_details_table_insert_db_connection.close()
     except Exception as error:
         print(f'ERROR - [Drive-Files-Hash:S5] - {str(error)}')
+
+    # Cleanup Drive Files Path List From Memory:S6
+    try:
+        del drive_files_path_list
+        gc.collect()
+    except Exception as error:
+        print(f'ERROR - [Drive-Files-Hash:S6] - {str(error)}')
