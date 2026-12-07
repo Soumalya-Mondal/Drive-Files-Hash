@@ -21,7 +21,7 @@ def db_table_create(database_file_path: str) -> dict[str, str]:
                 file_id INTEGER PRIMARY KEY AUTOINCREMENT,
                 file_path TEXT NOT NULL UNIQUE,
                 file_name TEXT NOT NULL,
-                file_extension TEXT NOT NULL DEFAULT 'N/A',
+                file_extension TEXT NOT NULL DEFAULT 'unknown',
                 file_size_in_bytes INTEGER NOT NULL DEFAULT 0,
                 file_hash TEXT NOT NULL DEFAULT 'N/A',
                 row_inserted_at TEXT NOT NULL

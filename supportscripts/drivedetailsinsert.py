@@ -52,9 +52,9 @@ def drive_details_insert(database_file_path: str, scan_folder_path: str) -> dict
             try:
                 file_extension = file_path.suffix
                 if file_extension == '':
-                    file_extension = 'N/A'
+                    file_extension = 'unknown'
             except Exception:
-                file_extension = 'N/A'
+                file_extension = 'unknown'
 
             # Fetching File MD5-Hash
             try:
@@ -106,4 +106,4 @@ def drive_details_insert(database_file_path: str, scan_folder_path: str) -> dict
         return {'status' : 'ERROR', 'file_name' : 'Drive-Details-Insert', 'step' : '4', 'message' : str(error)}
 
     # Return Success:S5
-    return {'status' : 'SUCCESS', 'file_name' : 'Drive-Details-Insert', 'step' : '5', 'message' : 'Drive Details Inserted Successfully'}
+    return {'status' : 'SUCCESS', 'file_name' : 'Drive-Details-Insert', 'step' : '5', 'message' : 'Drive Files Details Inserted Successfully'}

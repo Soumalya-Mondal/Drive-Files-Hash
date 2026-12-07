@@ -177,7 +177,7 @@ The database contains one table: `files_hash_details`.
 | `file_id` | `INTEGER` | Auto-incrementing primary key. |
 | `file_path` | `TEXT` | Unique file path, stored as discovered by the scanner. |
 | `file_name` | `TEXT` | File name, including its extension. |
-| `file_extension` | `TEXT` | Final suffix, including the leading dot, or `N/A` when absent. |
+| `file_extension` | `TEXT` | Final suffix, including the leading dot, or `unknown` when absent or unavailable. |
 | `file_size_in_bytes` | `INTEGER` | Size in bytes; falls back to `0` if the size cannot be read. |
 | `file_hash` | `TEXT` | MD5 content hash; falls back to `N/A` if the file cannot be read. |
 | `row_inserted_at` | `TEXT` | UTC insertion timestamp in ISO 8601 format. |
