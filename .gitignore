@@ -9,5 +9,5 @@ wheels/
 # Virtual environments
 .venv
 
-# Data Folder
-data/
+# Database Folder
+database/

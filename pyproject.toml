@@ -1,7 +1,7 @@
 [project]
 name = "drive-files-hash"
 version = "0.1.0"
-description = "Add your description here"
+description = "A lightweight Python utility that recursively scans local files, computes their MD5 hashes, and stores the metadata in a SQLite database for inventory, duplicate detection, and disk exploration."
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.15"
 dependencies = []

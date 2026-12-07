@@ -24,6 +24,7 @@ def db_table_create(database_file_path: str) -> dict[str, str]:
                 file_extension TEXT NOT NULL DEFAULT 'unknown',
                 file_size_in_bytes INTEGER NOT NULL DEFAULT 0,
                 file_hash TEXT NOT NULL DEFAULT 'N/A',
+                file_created_at TEXT NOT NULL,
                 row_inserted_at TEXT NOT NULL
             )
         ''')

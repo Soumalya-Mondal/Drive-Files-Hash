@@ -4,10 +4,6 @@ if __name__ == '__main__':
     try:
         import sys
         from pathlib import Path
-        import sqlite3
-        import hashlib
-        from datetime import datetime, timezone
-        import gc
     except Exception as error:
         print(f'ERROR - [Drive-Files-Hash:S1] - {str(error)}')
 
@@ -22,10 +18,12 @@ if __name__ == '__main__':
     # Define Folder And File Path:S2
     try:
         parent_folder_path = Path.cwd()
-        data_folder_path = Path(parent_folder_path) / 'data'
+        database_folder_path = Path(parent_folder_path) / 'database'
+        database_folder_path.mkdir(parents = True, exist_ok = True)
+        database_file_path = Path(database_folder_path) / 'DriveFilesDetails.db'
+        data_folder_path = Path(parent_folder_path) / 'Data'
         data_folder_path.mkdir(parents = True, exist_ok = True)
-        database_file_path = Path(data_folder_path) / 'DriveFilesDetail.db'
-        drive_root_folder_path = Path('/')
+        drive_folder_path = Path('/home')
     except Exception as error:
         print(f'ERROR - [Drive-Files-Hash:S2] - {str(error)}')
 
@@ -42,7 +40,7 @@ if __name__ == '__main__':
 
     # Calling "drive_details_insert" Function:S4
     try:
-        drive_details_insert_backend_response = drive_details_insert(database_file_path = str(database_file_path), scan_folder_path = str(drive_root_folder_path))
+        drive_details_insert_backend_response = drive_details_insert(database_file_path = str(database_file_path), scan_folder_path = str(drive_folder_path))
         if drive_details_insert_backend_response['status'] == 'ERROR':
             print(f"ERROR - [{drive_details_insert_backend_response['file_name']}:{drive_details_insert_backend_response['step']}] - {drive_details_insert_backend_response['message']}")
             sys.exit(1)

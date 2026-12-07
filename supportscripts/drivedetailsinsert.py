@@ -56,6 +56,12 @@ def drive_details_insert(database_file_path: str, scan_folder_path: str) -> dict
             except Exception:
                 file_extension = 'unknown'
 
+            # Fetching File Created At
+            try:
+                file_created_at = datetime.fromtimestamp(file_path.stat().st_ctime, tz = timezone.utc).isoformat()
+            except (OSError, PermissionError):
+                file_created_at = 'N/A'
+
             # Fetching File MD5-Hash
             try:
                 file_hash_md5 = hashlib.md5()
@@ -72,6 +78,7 @@ def drive_details_insert(database_file_path: str, scan_folder_path: str) -> dict
                 file_extension,
                 file_size_in_bytes,
                 file_hash,
+                file_created_at,
                 datetime.now(timezone.utc).isoformat()
             ))
 
@@ -79,11 +86,11 @@ def drive_details_insert(database_file_path: str, scan_folder_path: str) -> dict
                 CURRENT_BATCH_NUMBER += 1
                 drive_details_insert_db_cursor.executemany('''
                     INSERT OR IGNORE INTO files_hash_details
-                    (file_path, file_name, file_extension, file_size_in_bytes, file_hash, row_inserted_at)
-                    VALUES (?, ?, ?, ?, ?, ?)
+                    (file_path, file_name, file_extension, file_size_in_bytes, file_hash, file_created_at, row_inserted_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
                 ''', batch_wise_files_details)
                 drive_details_insert_db_connection.commit()
-                print(f'[{str(CURRENT_BATCH_NUMBER).zfill(5)}/{str(total_batches_count).zfill(5)}] - "{BATCH_SIZE}" Files Details Inserted')
+                print(f'[{str(CURRENT_BATCH_NUMBER).zfill(4)}/{str(total_batches_count).zfill(4)}] - "{BATCH_SIZE}" Files Details Inserted')
                 del batch_wise_files_details[:]
                 del batch_wise_files_details
                 gc.collect()
@@ -93,11 +100,11 @@ def drive_details_insert(database_file_path: str, scan_folder_path: str) -> dict
             CURRENT_BATCH_NUMBER += 1
             drive_details_insert_db_cursor.executemany('''
                 INSERT OR IGNORE INTO files_hash_details
-                (file_path, file_name, file_extension, file_size_in_bytes, file_hash, row_inserted_at)
-                VALUES (?, ?, ?, ?, ?, ?)
+                (file_path, file_name, file_extension, file_size_in_bytes, file_hash, file_created_at, row_inserted_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
             ''', batch_wise_files_details)
             drive_details_insert_db_connection.commit()
-            print(f'[{str(CURRENT_BATCH_NUMBER).zfill(5)}/{str(total_batches_count).zfill(5)}] - "{len(batch_wise_files_details)}" Files Details Inserted')
+            print(f'[{str(CURRENT_BATCH_NUMBER).zfill(4)}/{str(total_batches_count).zfill(4)}] - "{len(batch_wise_files_details)}" Files Details Inserted')
             del batch_wise_files_details[:]
             del batch_wise_files_details
             gc.collect()
