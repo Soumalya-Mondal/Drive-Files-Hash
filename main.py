@@ -3,6 +3,7 @@ if __name__ == '__main__':
     # Importing Python Modules:S1
     try:
         import sys
+        from datetime import datetime
         from pathlib import Path
     except Exception as error:
         print(f'ERROR - [Drive-Files-Hash:S1] - {str(error)}')
@@ -12,6 +13,7 @@ if __name__ == '__main__':
         sys.path.append(str(Path.cwd()))
         from supportscripts.dbtablecreate import db_table_create
         from supportscripts.filedetailsinsert import file_details_insert
+        from supportscripts.createcsvfiles import create_csv_files
     except Exception as error:
         print(f'ERROR - [Drive-Files-Hash:S2] - {str(error)}')
 
@@ -23,6 +25,7 @@ if __name__ == '__main__':
         database_file_path = Path(database_folder_path) / 'DriveFilesDetails.db'
         data_folder_path = Path(parent_folder_path) / 'Data'
         data_folder_path.mkdir(parents = True, exist_ok = True)
+        csv_file_path = Path(data_folder_path) / f"{datetime.now().strftime('%d-%b-%Y')}_FileDetails.csv"
         drive_folder_path = Path('/home')
     except Exception as error:
         print(f'ERROR - [Drive-Files-Hash:S2] - {str(error)}')
@@ -48,3 +51,14 @@ if __name__ == '__main__':
             print(f"SUCCESS - {file_details_insert_backend_response['message']}")
     except Exception as error:
         print(f'ERROR - [Drive-Files-Hash:S4] - {str(error)}')
+
+    # Calling "create_csv_files" Function:S5
+    try:
+        create_csv_files_backend_response = create_csv_files(csv_file_path = str(csv_file_path), database_file_path = str(database_file_path))
+        if create_csv_files_backend_response['status'] == 'ERROR':
+            print(f"ERROR - [{create_csv_files_backend_response['file_name']}:{create_csv_files_backend_response['step']}] - {create_csv_files_backend_response['message']}")
+            sys.exit(1)
+        elif create_csv_files_backend_response['status'] == 'SUCCESS':
+            print(f"SUCCESS - {create_csv_files_backend_response['message']}")
+    except Exception as error:
+        print(f'ERROR - [Drive-Files-Hash:S5] - {str(error)}')
