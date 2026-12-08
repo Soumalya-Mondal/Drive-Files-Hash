@@ -1,5 +1,5 @@
-# Define "drive_details_insert" Function
-def drive_details_insert(database_file_path: str, scan_folder_path: str) -> dict[str, str]:
+# Define "file_details_insert" Function
+def file_details_insert(database_file_path: str, scan_folder_path: str) -> dict[str, str]:
     # Define Constant
     batch_wise_files_details = []
     CURRENT_BATCH_NUMBER = 0
@@ -13,14 +13,14 @@ def drive_details_insert(database_file_path: str, scan_folder_path: str) -> dict
         import gc
         from datetime import datetime, timezone
     except Exception as error:
-        return {'status' : 'ERROR', 'file_name' : 'Drive-Details-Insert', 'step' : '1', 'message' : str(error)}
+        return {'status' : 'ERROR', 'file_name' : 'File-Details-Insert', 'step' : '1', 'message' : str(error)}
 
     # Creating Database File Path And Scan Folder Path Objects:S2
     try:
         database_file_path_object = Path(database_file_path)
         scan_folder_path_object = Path(scan_folder_path)
     except Exception as error:
-        return {'status' : 'ERROR', 'file_name' : 'Drive-Details-Insert', 'step' : '2', 'message' : str(error)}
+        return {'status' : 'ERROR', 'file_name' : 'File-Details-Insert', 'step' : '2', 'message' : str(error)}
 
     # Scanning Files In Given Folder:S3
     try:
@@ -31,16 +31,15 @@ def drive_details_insert(database_file_path: str, scan_folder_path: str) -> dict
                     drive_files_path_list.append(file_path)
             except (OSError, PermissionError):
                 continue
-        total_files_count = len(drive_files_path_list)
-        total_batches_count = max(1, (total_files_count + BATCH_SIZE - 1) // BATCH_SIZE) if total_files_count > 0 else 0
-        print(f'INFO - Total "{total_files_count}" Files Present')
+        total_batches_count = max(1, (len(drive_files_path_list) + BATCH_SIZE - 1) // BATCH_SIZE) if len(drive_files_path_list) > 0 else 0
+        print(f'INFO - Total "{len(drive_files_path_list)}" Files Present')
     except Exception as error:
-        return {'status' : 'ERROR', 'file_name' : 'Drive-Details-Insert', 'step' : '3', 'message' : str(error)}
+        return {'status' : 'ERROR', 'file_name' : 'File-Details-Insert', 'step' : '3', 'message' : str(error)}
 
     # Inserting File Details Into Database:S4
     try:
-        drive_details_insert_db_connection = sqlite3.connect(database_file_path_object)
-        drive_details_insert_db_cursor = drive_details_insert_db_connection.cursor()
+        file_details_insert_db_connection = sqlite3.connect(database_file_path_object)
+        file_details_insert_db_cursor = file_details_insert_db_connection.cursor()
         for file_path in drive_files_path_list:
             # Fetching File Size In Bytes
             try:
@@ -84,12 +83,12 @@ def drive_details_insert(database_file_path: str, scan_folder_path: str) -> dict
 
             if len(batch_wise_files_details) >= BATCH_SIZE:
                 CURRENT_BATCH_NUMBER += 1
-                drive_details_insert_db_cursor.executemany('''
+                file_details_insert_db_cursor.executemany('''
                     INSERT OR IGNORE INTO files_hash_details
                     (file_path, file_name, file_extension, file_size_in_bytes, file_hash, file_created_at, row_inserted_at)
                     VALUES (?, ?, ?, ?, ?, ?, ?)
                 ''', batch_wise_files_details)
-                drive_details_insert_db_connection.commit()
+                file_details_insert_db_connection.commit()
                 print(f'[{str(CURRENT_BATCH_NUMBER).zfill(4)}/{str(total_batches_count).zfill(4)}] - "{BATCH_SIZE}" Files Details Inserted')
                 del batch_wise_files_details[:]
                 del batch_wise_files_details
@@ -98,19 +97,19 @@ def drive_details_insert(database_file_path: str, scan_folder_path: str) -> dict
 
         if batch_wise_files_details:
             CURRENT_BATCH_NUMBER += 1
-            drive_details_insert_db_cursor.executemany('''
+            file_details_insert_db_cursor.executemany('''
                 INSERT OR IGNORE INTO files_hash_details
                 (file_path, file_name, file_extension, file_size_in_bytes, file_hash, file_created_at, row_inserted_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
             ''', batch_wise_files_details)
-            drive_details_insert_db_connection.commit()
+            file_details_insert_db_connection.commit()
             print(f'[{str(CURRENT_BATCH_NUMBER).zfill(4)}/{str(total_batches_count).zfill(4)}] - "{len(batch_wise_files_details)}" Files Details Inserted')
             del batch_wise_files_details[:]
             del batch_wise_files_details
             gc.collect()
-        drive_details_insert_db_connection.close()
+        file_details_insert_db_connection.close()
     except Exception as error:
-        return {'status' : 'ERROR', 'file_name' : 'Drive-Details-Insert', 'step' : '4', 'message' : str(error)}
+        return {'status' : 'ERROR', 'file_name' : 'File-Details-Insert', 'step' : '4', 'message' : str(error)}
 
     # Return Success:S5
-    return {'status' : 'SUCCESS', 'file_name' : 'Drive-Details-Insert', 'step' : '5', 'message' : 'Drive Files Details Inserted Successfully'}
+    return {'status' : 'SUCCESS', 'file_name' : 'File-Details-Insert', 'step' : '5', 'message' : 'File Details Inserted Successfully'}

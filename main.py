@@ -11,7 +11,7 @@ if __name__ == '__main__':
     try:
         sys.path.append(str(Path.cwd()))
         from supportscripts.dbtablecreate import db_table_create
-        from supportscripts.drivedetailsinsert import drive_details_insert
+        from supportscripts.filedetailsinsert import file_details_insert
     except Exception as error:
         print(f'ERROR - [Drive-Files-Hash:S2] - {str(error)}')
 
@@ -38,13 +38,13 @@ if __name__ == '__main__':
     except Exception as error:
         print(f'ERROR - [Drive-Files-Hash:S3] - {str(error)}')
 
-    # Calling "drive_details_insert" Function:S4
+    # Calling "file_details_insert" Function:S4
     try:
-        drive_details_insert_backend_response = drive_details_insert(database_file_path = str(database_file_path), scan_folder_path = str(drive_folder_path))
-        if drive_details_insert_backend_response['status'] == 'ERROR':
-            print(f"ERROR - [{drive_details_insert_backend_response['file_name']}:{drive_details_insert_backend_response['step']}] - {drive_details_insert_backend_response['message']}")
+        file_details_insert_backend_response = file_details_insert(database_file_path = str(database_file_path), scan_folder_path = str(drive_folder_path))
+        if file_details_insert_backend_response['status'] == 'ERROR':
+            print(f"ERROR - [{file_details_insert_backend_response['file_name']}:{file_details_insert_backend_response['step']}] - {file_details_insert_backend_response['message']}")
             sys.exit(1)
-        elif drive_details_insert_backend_response['status'] == 'SUCCESS':
-            print(f"SUCCESS - {drive_details_insert_backend_response['message']}")
+        elif file_details_insert_backend_response['status'] == 'SUCCESS':
+            print(f"SUCCESS - {file_details_insert_backend_response['message']}")
     except Exception as error:
         print(f'ERROR - [Drive-Files-Hash:S4] - {str(error)}')

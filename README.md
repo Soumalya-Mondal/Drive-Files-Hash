@@ -134,7 +134,7 @@ SUCCESS - Table Created Successfully
 INFO - Total "1250" Files Present
 [00001/00002] - "1000" Files Details Inserted
 [00002/00002] - "250" Files Details Inserted
-SUCCESS - Drive Details Inserted Successfully
+SUCCESS - File Details Inserted Successfully
 ```
 
 Batch counts describe records submitted for insertion, not necessarily newly added rows: existing paths are silently ignored by SQLite.
@@ -147,7 +147,7 @@ To choose a scan folder without editing `main.py`, call the helpers from your ow
 from pathlib import Path
 
 from supportscripts.dbtablecreate import db_table_create
-from supportscripts.drivedetailsinsert import drive_details_insert
+from supportscripts.filedetailsinsert import file_details_insert
 
 database_path = Path.cwd() / 'data' / 'DriveFilesDetail.db'
 database_path.parent.mkdir(parents=True, exist_ok=True)
@@ -156,7 +156,7 @@ result = db_table_create(database_file_path=str(database_path))
 if result['status'] == 'ERROR':
     raise RuntimeError(result['message'])
 
-result = drive_details_insert(
+result = file_details_insert(
     database_file_path=str(database_path),
     scan_folder_path=str(Path.home() / 'Documents'),
 )
@@ -232,7 +232,7 @@ Drive-Files-Hash/
 ├── main.py                          # Entry point and scan-path configuration
 ├── supportscripts/
 │   ├── dbtablecreate.py              # Creates the SQLite database table
-│   └── drivedetailsinsert.py         # Discovers, hashes, and inserts file records
+│   └── filedetailsinsert.py          # Discovers, hashes, and inserts file records
 ├── data/                            # Local output directory, ignored by Git
 │   └── DriveFilesDetail.db           # Generated when the program runs
 ├── .gitignore                       # Excludes data and generated Python files
@@ -246,7 +246,7 @@ Drive-Files-Hash/
 ## How it works
 
 1. **Initialize storage:** `main.py` creates the local data directory and calls `db_table_create()` to ensure the table exists.
-2. **Discover files:** `drive_details_insert()` recursively enumerates the selected folder and builds a list of file paths.
+2. **Discover files:** `file_details_insert()` recursively enumerates the selected folder and builds a list of file paths.
 3. **Collect metadata and hashes:** each discovered file is inspected, then read in 8 KiB chunks to calculate its MD5 digest.
 4. **Write batches:** records are submitted in groups of up to 1,000 and committed to SQLite; any final partial batch is also committed.
 5. **Report the outcome:** the helpers return structured status dictionaries, and `main.py` prints the result.
